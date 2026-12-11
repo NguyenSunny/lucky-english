@@ -137,9 +137,11 @@
 .kb .chip{min-width:46px;font-size:22px;padding:8px 10px}
 .peekBox{min-height:36px;font-size:30px;font-weight:1000;color:#4fa4e5;letter-spacing:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.backFab{position:fixed;left:14px;bottom:16px;z-index:40;width:58px;height:58px;border-radius:50%;border:3px solid #e2a92b;background:#ffd35a;box-shadow:0 5px 0 #e2a92b;font-size:28px;font-weight:900;color:#17375e;cursor:pointer;display:grid;place-items:center}
-.backFab:active{transform:translateY(3px);box-shadow:0 2px 0 #e2a92b}
-@media (max-width:560px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pill{min-width:0;padding:6px 4px;font-size:15px;border-radius:14px;box-shadow:0 4px 0 #dceefa}.pill span{font-size:10px;line-height:1.2}.brand h1{font-size:20px}.brand small{font-size:12px}.wrap{padding-bottom:84px}}
+.navBar{position:sticky;top:0;z-index:40;display:flex;gap:10px;align-items:center;padding:8px 0;margin:0 0 6px;background:linear-gradient(180deg,#ecfbff 70%,rgba(236,251,255,0))}
+.navBar button{cursor:pointer;min-height:46px;padding:0 18px;border-radius:16px;border:3px solid #e2a92b;background:#ffd35a;box-shadow:0 4px 0 #e2a92b;font-size:18px;font-weight:900;color:#17375e}
+.navBar button.home{background:#fff;border-color:var(--line);box-shadow:0 4px 0 #dceefa}
+.navBar button:active{transform:translateY(3px);box-shadow:0 1px 0 #e2a92b}
+@media (max-width:560px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pill{min-width:0;padding:6px 4px;font-size:15px;border-radius:14px;box-shadow:0 4px 0 #dceefa}.pill span{font-size:10px;line-height:1.2}.brand h1{font-size:20px}.brand small{font-size:12px}.wrap{padding-top:4px}}
 </style>
 </head>
 <body>
@@ -154,8 +156,8 @@
     </div>
     <div class="stats" id="stats"></div>
   </div>
+  <div class="navBar hidden" id="backFab"><button onclick="goBack()" aria-label="Quay lại trang trước">⬅ Quay lại</button><button class="home" onclick="hero()" aria-label="Về trang chủ">🏠 Trang chủ</button></div>
   <main id="app"></main>
-  <button class="backFab hidden" id="backFab" onclick="goBack()" aria-label="Quay lại trang trước" title="Quay lại">⬅</button>
   <div class="ov" id="ov"><div class="panel"><h3>Xóa toàn bộ tiến độ?</h3><p>Sao, xu và quà của Lucky sẽ về 0 để chơi lại từ đầu.</p><div class="ctaRow" style="justify-content:center"><button class="btn pink" onclick="doReset()">Xóa và chơi lại</button><button class="btn" onclick="document.getElementById('ov').classList.remove('show')">Không</button></div></div></div>
 </div>
 <script>
