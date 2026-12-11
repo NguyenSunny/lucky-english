@@ -27,7 +27,8 @@
     .panel{background:#fff;border:3px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 8px 0 #dceefa}
     .panel h2,.panel h3{margin:.2rem 0 .6rem}
     .heroCard{position:relative;overflow:hidden;background:linear-gradient(180deg,#ffffff,#fef8dd)}
-    .heroCard:before{content:"";position:absolute;inset:auto -60px -60px auto;width:190px;height:190px;border-radius:50%;background:#fff0aa;opacity:.65}
+    .heroCard:before{content:"";position:absolute;inset:auto -60px -60px auto;width:190px;height:190px;border-radius:50%;background:#fff0aa;opacity:.65;z-index:0;pointer-events:none}
+    .heroCard>*{position:relative;z-index:1}
     .bigTitle{font-size:clamp(30px,6vw,60px);line-height:.95;margin:0 0 12px;font-weight:1000;color:#224784;text-shadow:0 3px 0 #fff}
     .bigTitle .accent{display:inline-block;color:#ff5e8f}
     .sub{color:#46607a;font-size:18px;line-height:1.45}
@@ -136,6 +137,9 @@
 .kb .chip{min-width:46px;font-size:22px;padding:8px 10px}
 .peekBox{min-height:36px;font-size:30px;font-weight:1000;color:#4fa4e5;letter-spacing:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.backFab{position:fixed;left:14px;bottom:16px;z-index:40;width:58px;height:58px;border-radius:50%;border:3px solid #e2a92b;background:#ffd35a;box-shadow:0 5px 0 #e2a92b;font-size:28px;font-weight:900;color:#17375e;cursor:pointer;display:grid;place-items:center}
+.backFab:active{transform:translateY(3px);box-shadow:0 2px 0 #e2a92b}
+@media (max-width:560px){.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pill{min-width:0;padding:6px 4px;font-size:15px;border-radius:14px;box-shadow:0 4px 0 #dceefa}.pill span{font-size:10px;line-height:1.2}.brand h1{font-size:20px}.brand small{font-size:12px}.wrap{padding-bottom:84px}}
 </style>
 </head>
 <body>
@@ -151,6 +155,7 @@
     <div class="stats" id="stats"></div>
   </div>
   <main id="app"></main>
+  <button class="backFab hidden" id="backFab" onclick="goBack()" aria-label="Quay lại trang trước" title="Quay lại">⬅</button>
   <div class="ov" id="ov"><div class="panel"><h3>Xóa toàn bộ tiến độ?</h3><p>Sao, xu và quà của Lucky sẽ về 0 để chơi lại từ đầu.</p><div class="ctaRow" style="justify-content:center"><button class="btn pink" onclick="doReset()">Xóa và chơi lại</button><button class="btn" onclick="document.getElementById('ov').classList.remove('show')">Không</button></div></div></div>
 </div>
 <script>
@@ -654,6 +659,40 @@ function reviewFinish(){if(R.modes){const sc=R.score;state.best.exam=Math.max(st
  app.innerHTML=`<section class="panel center"><h2>📝 Kết quả thi thử</h2><div class="bigTitle" style="font-size:64px">${sc}/10</div><p class="sub">${state.name?state.name+' ':''}${sc===10?'không sai câu nào. Xuất sắc!':sc>=8?'rất giỏi! Ôn thêm chút nữa là được 10.':'cố lên nhé! Luyện thêm các phần có dấu ✘.'}</p><div style="max-width:480px;margin:auto;text-align:left">${R.log.map((r,i)=>`<div class="tag" style="display:flex;margin:6px 0"><b style="color:${r.ok?'#1f9f55':'#e04949'}">${r.ok?'✔':'✘'}</b> Câu ${i+1}: ${reviewGames.find(g=>g[0]===r.m)[1]}</div>`).join('')}</div>${reward?`<h3>🎁 Lucky nhận ${reward}</h3>`:''}<div class="ctaRow" style="justify-content:center"><button class="btn primary" onclick="reviewExam()">Thi lại</button><button class="btn secondary" onclick="reviewHome()">Ôn tổng hợp</button><button class="btn" onclick="hero()">Trang chủ</button></div></section>`;confettiBurst();return}let stars=R.score===R.qs.length?3:R.score>=Math.ceil(R.qs.length*.7)?2:R.score?1:0;state.best['review-'+R.mode]=Math.max(state.best['review-'+R.mode]||0,stars);let reward=stars?rand(chestRewards):'';if(reward)state.rewards.push(reward);saveState();updateStats();app.innerHTML=`<section class="panel center"><h2>🏆 Well done!</h2><div class="starRow">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>Hoàn thành đúng ${R.score}/${R.qs.length} ${['memory','listenMatch','drag'].includes(R.mode)?'chặng':'câu'}.</p>${reward?`<h3>🎁 Lucky nhận ${reward}</h3>`:''}<div class="ctaRow" style="justify-content:center"><button class="btn primary" onclick="reviewStart(R.mode,R.full)">Chơi lại</button><button class="btn secondary" onclick="reviewHome()">Chọn trò khác</button><button class="btn" onclick="hero()">Trang chủ</button></div></section>`;confettiBurst()}
 
 const app=document.getElementById('app');
+// ---- Lịch sử trang: nút Quay lại của điện thoại/trình duyệt hoạt động trong game
+let _nav=false;
+function pushView(v,a){
+  document.getElementById('backFab').classList.toggle('hidden',v==='home');
+  if(_nav) return;
+  const st={v,a};
+  try{
+    if(!history.state||!history.state.lucky) history.replaceState({lucky:1,...st},'');
+    else if(JSON.stringify({v:history.state.v,a:history.state.a})!==JSON.stringify(st)) history.pushState({lucky:1,...st},'');
+  }catch(e){}
+}
+function goBack(){ if(history.state&&history.state.lucky&&history.state.v!=='home') history.back(); else hero(); }
+window.addEventListener('popstate',e=>{
+  const s=e.state&&e.state.lucky?e.state:{v:'home'};
+  _nav=true;
+  try{
+    switch(s.v){
+      case 'how': showHow(); break;
+      case 'rewards': showRewards(); break;
+      case 'unit': openUnit(s.a); break;
+      case 'game': currentUnit=s.a.u; startGame(s.a.g); break;
+      case 'review': reviewHome(); break;
+      case 'setup': reviewSetup(s.a); break;
+      case 'play': reviewStart(s.a.m,s.a.f); break;
+      case 'exam': reviewExam(); break;
+      default: hero();
+    }
+  } finally { _nav=false; }
+  window.scrollTo(0,0);
+});
+[['hero','home',()=>null],['showHow','how',()=>null],['showRewards','rewards',()=>null],['openUnit','unit',a=>a[0]],['startGame','game',a=>({u:currentUnit,g:a[0]})],['reviewHome','review',()=>null],['reviewSetup','setup',a=>a[0]],['reviewStart','play',a=>({m:a[0],f:a[1]})],['reviewExam','exam',()=>null]].forEach(([fn,v,arg])=>{
+  const orig=window[fn];
+  window[fn]=function(...args){ pushView(v,arg(args)); const r=orig.apply(this,args); window.scrollTo(0,0); return r; };
+});
 hero();
 </script>
 </body>
